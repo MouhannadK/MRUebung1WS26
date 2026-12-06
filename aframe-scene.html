@@ -5,9 +5,23 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>A-Frame Szene</title>
     <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
+    <script>
+      // Skybox im AR-Modus ausblenden, damit das Kamerabild sichtbar bleibt
+      AFRAME.registerComponent('hide-in-ar', {
+        init: function () {
+          const scene = this.el.sceneEl;
+          scene.addEventListener('enter-vr', () => {
+            if (scene.is('ar-mode')) this.el.setAttribute('visible', false);
+          });
+          scene.addEventListener('exit-vr', () => {
+            this.el.setAttribute('visible', true);
+          });
+        }
+      });
+    </script>
   </head>
   <body>
-    <a-scene shadow="type: pcfsoft" renderer="colorManagement: true">
+    <a-scene shadow="type: pcfsoft" renderer="colorManagement: true" xr-mode-ui="XRMode: xr">
 
       <!-- Assets: Textur und glTF-Modell werden vorgeladen -->
       <a-assets>
@@ -16,7 +30,7 @@
       </a-assets>
 
       <!-- Hintergrund -->
-      <a-sky color="#101830"></a-sky>
+      <a-sky src="#tex-space" hide-in-ar></a-sky>
 
       <!-- LICHT: Umgebungslicht + gerichtetes Licht mit Schattenwurf -->
       <a-entity light="type: ambient; color: #8890aa; intensity: 0.5"></a-entity>
@@ -42,7 +56,7 @@
       </a-entity>
 
       <!-- OBJEKT 3: texturierte Kugel (Textur aus Bilddatei) -->
-      <a-sphere position="-2.5 1 -2" radius="0.8" material="src: #tex-space; roughness: 0.8"
+      <a-sphere position="-2.5 1 -2" radius="0.8" material="src: #tex-space; emissive: #ffffff; emissiveMap: #tex-space; emissiveIntensity: 0.8"
                 shadow="cast: true"
                 animation="property: rotation; to: 0 360 0; dur: 20000; easing: linear; loop: true">
       </a-sphere>
